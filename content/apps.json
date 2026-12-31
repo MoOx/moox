@@ -5,6 +5,11 @@
       "slug": "hide-the-notch",
       "repo": "MoOx/HideTheNotch",
       "pressKit": "press-kit"
+    },
+    {
+      "slug": "feeed",
+      "repo": "MoOx/feeed",
+      "pressKit": "press-kit"
     }
   ]
 }

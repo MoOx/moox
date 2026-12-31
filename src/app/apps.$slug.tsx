@@ -69,7 +69,7 @@ function PageApp() {
             screenshot: app.story
               .filter((step) => step.image)
               .map((step) => website + step.image?.src),
-            sameAs: [app.stores.appStore, app.stores.play],
+            sameAs: [app.stores.appStore, app.stores.play].filter(Boolean),
             privacyPolicy: `${website}/apps/${app.slug}/privacy`,
             // No `offers`: the trio publishes no price, and a hard-coded free
             // one is a fact this page would be inventing for every app after

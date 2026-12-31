@@ -232,8 +232,8 @@ export async function fetchResumeEntry(filename: string, lang: Lang): Promise<Re
  */
 export type AppPage = {
   slug: string;
-  /** The public repository every field below was read from. */
-  repoUrl: string;
+  /** The repository every field below was read from, when it is public. */
+  repoUrl?: string;
   /** The day the press kit was generated, as the manifest reports it. */
   generated?: string;
   /** The listing locale the copy comes from, e.g. `en-US`. */
@@ -245,7 +245,8 @@ export type AppPage = {
   /** The store description, split on its blank lines. */
   description: string[];
   keywords: string[];
-  stores: { appStore: string; play: string };
+  /** Where to get it. A store with no link yet is one the page calls "coming soon". */
+  stores: { appStore?: string; play?: string; appStoreBeta?: string; playBeta?: string };
   icon: AppImage;
   /** The device the story is illustrated with, for the alt texts: "iPhone". */
   device: string;

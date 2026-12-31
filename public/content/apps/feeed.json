@@ -1,0 +1,280 @@
+{
+  "slug": "feeed",
+  "generated": "2026-12-31",
+  "locale": "en-US",
+  "name": "feeed",
+  "subtitle": "Your sites, the best first",
+  "short": "Follow the sites you like, and read what matters to you first.",
+  "description": [
+    "You follow a few sites, maybe a few dozen. Every day they publish more than anyone could read, and what you would have loved goes by with the rest.",
+    "feeed brings them together and puts what matters to you first.",
+    "THE ARTICLES YOU CARE ABOUT, ONE BY ONE\nWhat should interest you most comes up as cards, one at a time. The rest follows as a magazine, or as a simple list if you prefer. When several sites tell the same story, you only see it once.",
+    "IT LEARNS, AND YOU HAVE THE LAST WORD\nfeeed looks at what you open, read and like to know what to show first. Add your favorite words, hide a topic, or put it all back in order of date: you decide.",
+    "A CALM PAGE TO READ\nThe article, its pictures, and nothing around it. On compatible phones, a summary and a translation are one tap away, made by the phone itself.",
+    "FOR LATER\nSave an article and it is kept whole, to read on the train or on a plane.",
+    "YOUR SITES, YOUR WAY\nFind sites by topic, paste an address, or bring the list from your current reader (OPML). You can take it with you just as easily.",
+    "YOUR READING IS YOURS\nNo account, no ads, no audience measurement. What you read, like and save stays on your phone."
+  ],
+  "keywords": [
+    "rss",
+    "news",
+    "reader",
+    "feed",
+    "articles",
+    "magazine",
+    "blog",
+    "atom",
+    "opml",
+    "offline",
+    "summary",
+    "read later",
+    "sites"
+  ],
+  "stores": {},
+  "icon": {
+    "src": "/content/apps/feeed/icon.png",
+    "sha": "7d21982d3ca6d506",
+    "bytes": 128600,
+    "width": 512,
+    "height": 512
+  },
+  "device": "iPhone",
+  "story": [
+    {
+      "id": "card",
+      "headline": [
+        "What matters,",
+        "first."
+      ],
+      "sub": "The articles you care about come up one by one.",
+      "body": "What should interest you most comes up as cards, one at a time, with a summary under the title. Swipe, and the next one is there. When several sites tell the same story, it only takes one card.",
+      "image": {
+        "src": "/content/apps/feeed/ios/01-card.jpg",
+        "sha": "8b4f6082b60dd7bd",
+        "bytes": 70534,
+        "height": 1216,
+        "width": 560
+      }
+    },
+    {
+      "id": "magazine",
+      "headline": [
+        "The rest, like",
+        "a magazine."
+      ],
+      "sub": "Every site you follow, on one page.",
+      "body": "Once the cards are done, everything else is laid out like a magazine: larger for what stands out, smaller for the rest. Prefer a plain list, or the latest first? It is one tap away.",
+      "image": {
+        "src": "/content/apps/feeed/ios/02-magazine.jpg",
+        "sha": "e03325ea455b07ba",
+        "bytes": 67689,
+        "height": 1216,
+        "width": 560
+      }
+    },
+    {
+      "id": "reader",
+      "headline": [
+        "Just the",
+        "article."
+      ],
+      "sub": "The words and the pictures, nothing in the way.",
+      "body": "The page of the site without what surrounds it. Set in a comfortable size, with its pictures, and a check at the end that says you are done with it.",
+      "image": {
+        "src": "/content/apps/feeed/ios/03-reader.jpg",
+        "sha": "f72129fbe03f89c4",
+        "bytes": 96218,
+        "height": 1216,
+        "width": 560
+      }
+    },
+    {
+      "id": "collection",
+      "headline": [
+        "Kept for",
+        "later."
+      ],
+      "sub": "Saved whole, to read even without a network.",
+      "body": "A bookmark keeps the whole article on the phone, not just its address. It waits there, on a train or on a plane, until you have read it.",
+      "image": {
+        "src": "/content/apps/feeed/ios/04-collection.jpg",
+        "sha": "070e4521255fb296",
+        "bytes": 74194,
+        "height": 1216,
+        "width": 560
+      }
+    },
+    {
+      "id": "interests",
+      "headline": [
+        "It learns what",
+        "you like."
+      ],
+      "sub": "From what you read, on your phone only.",
+      "body": "feeed notices what you open, read and like, and shows you what it understood. Add a favorite word, lower a topic, or ignore the whole thing and sort by date.",
+      "image": {
+        "src": "/content/apps/feeed/ios/05-interests.jpg",
+        "sha": "06f2464122837245",
+        "bytes": 39534,
+        "height": 1216,
+        "width": 560
+      }
+    },
+    {
+      "id": "privacy",
+      "headline": [
+        "Your reading",
+        "is yours."
+      ],
+      "body": "There is no account to create, no ad and no audience measurement. What you follow, read, like and save is kept on your phone, and so is what the app learns from it.",
+      "line": "No account. No ads. No audience measurement.",
+      "note": "What you read, like and save stays on your phone."
+    }
+  ],
+  "badges": [
+    "No account",
+    "No ads"
+  ],
+  "privacy": {
+    "title": "Privacy Policy",
+    "summary": "feeed is a news reader made by Maxime Thirouin. It has no account, no ads and no audience measurement. What you read stays on your phone.",
+    "body": {
+      "tag": "div",
+      "children": [
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            "feeed is a news reader made by Maxime Thirouin. It has no account, no ads and no\naudience measurement. What you read stays on your phone."
+          ]
+        },
+        "\n",
+        {
+          "tag": "h2",
+          "props": {
+            "id": "what-stays-on-your-phone"
+          },
+          "children": [
+            "What stays on your phone"
+          ]
+        },
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            "The sites you follow, the articles you open, read, like and save, and what \"For\nyou\" learns from them. There is no server of ours to send them to."
+          ]
+        },
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            "Summaries and translations are made by the phone itself. The text of an article\nis not sent anywhere for them."
+          ]
+        },
+        "\n",
+        {
+          "tag": "h2",
+          "props": {
+            "id": "what-goes-over-the-network"
+          },
+          "children": [
+            "What goes over the network"
+          ]
+        },
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The sites you follow."
+              ]
+            },
+            " The app asks them for their articles and their\npictures, as a browser would. As with any page you visit, they see your IP\naddress. What they do with it is up to them and to their own policies."
+          ]
+        },
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The list of sites to discover."
+              ]
+            },
+            " It is downloaded from GitHub, and the icons it\nshows come from each site. What you search for in it is not sent."
+          ]
+        },
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Crash reports."
+              ]
+            },
+            " When the app crashes, or meets an error it did not expect, a\nreport goes to ",
+            {
+              "tag": "a",
+              "props": {
+                "href": "https://sentry.io"
+              },
+              "children": [
+                "Sentry"
+              ]
+            },
+            ". It holds the error and where it\nhappened in the code, the version of the app, the model of the phone and the\nversion of its system, and the last actions in the app. It is used to fix bugs\nand for nothing else. Nothing is sold."
+          ]
+        },
+        "\n",
+        {
+          "tag": "h2",
+          "props": {
+            "id": "backups"
+          },
+          "children": [
+            "Backups"
+          ]
+        },
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            "Once a week, and when you ask for it, the app writes what it keeps to a file in\nits own folder on the phone, so that you can restore it. That file goes nowhere\nelse unless you move it yourself, or your phone backs it up as you set it to."
+          ]
+        },
+        "\n",
+        {
+          "tag": "h2",
+          "props": {
+            "id": "contact"
+          },
+          "children": [
+            "Contact"
+          ]
+        },
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            "Questions, or a request about a report the app may have sent:\n",
+            {
+              "tag": "a",
+              "props": {
+                "href": "mailto:apps+feeed@moox.io"
+              },
+              "children": [
+                "apps+feeed@moox.io"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

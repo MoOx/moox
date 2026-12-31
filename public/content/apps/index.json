@@ -36,5 +36,39 @@
         "width": 560
       }
     }
+  },
+  {
+    "slug": "feeed",
+    "name": "feeed",
+    "subtitle": "Your sites, the best first",
+    "short": "Follow the sites you like, and read what matters to you first.",
+    "icon": {
+      "src": "/content/apps/feeed/icon.png",
+      "sha": "7d21982d3ca6d506",
+      "bytes": 128600,
+      "width": 512,
+      "height": 512
+    },
+    "stores": {},
+    "badges": [
+      "No account",
+      "No ads"
+    ],
+    "lead": {
+      "id": "card",
+      "headline": [
+        "What matters,",
+        "first."
+      ],
+      "sub": "The articles you care about come up one by one.",
+      "body": "What should interest you most comes up as cards, one at a time, with a summary under the title. Swipe, and the next one is there. When several sites tell the same story, it only takes one card.",
+      "image": {
+        "src": "/content/apps/feeed/ios/01-card.jpg",
+        "sha": "8b4f6082b60dd7bd",
+        "bytes": 70534,
+        "height": 1216,
+        "width": 560
+      }
+    }
   }
 ]
