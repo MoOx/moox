@@ -146,30 +146,79 @@ function AppHeroDevice({
 }
 
 /**
- * The two badges, as their owners publish them.
+ * Where to get the app, one place per store: its badge once it is released,
+ * else a button to its beta, greyed out while there is no link to it.
  *
- * Both guidelines require the artwork exactly as it ships and only let a page
- * choose its size, so these are the SVG files themselves rather than anything
- * this repository draws. Same height for both, above Apple's 40px floor, and
- * the row keeps a quarter of that height clear around them, which is the
- * stricter of the two rules.
+ * The badges are as their owners publish them. Both guidelines require the
+ * artwork exactly as it ships and only let a page choose its size, so these
+ * are the SVG files themselves rather than anything this repository draws, and
+ * never a dimmed one: what is not released is said by a button of ours. Same
+ * height for all, above Apple's 40px floor, and the row keeps a quarter of
+ * that height clear around them, which is the stricter of the two rules.
  */
 export function StoreBadges({ app }: { app: Pick<AppPage, "stores"> }) {
+  const { appStore, play, appStoreBeta, playBeta } = app.stores;
   return (
     <View style={styles.badgeRow}>
-      <StoreBadge
-        href={app.stores.appStore}
-        src="/badges/download-on-the-app-store.svg"
-        alt="Download on the App Store"
-        ratio={119.66 / 40}
-      />
-      <StoreBadge
-        href={app.stores.play}
-        src="/badges/get-it-on-google-play.svg"
-        alt="Get it on Google Play"
-        ratio={239.17 / 70.87}
-      />
+      {appStore ? (
+        <StoreBadge
+          href={appStore}
+          src="/badges/download-on-the-app-store.svg"
+          alt="Download on the App Store"
+          ratio={119.66 / 40}
+        />
+      ) : (
+        <BetaButton href={appStoreBeta} platform="iPhone" />
+      )}
+      {play ? (
+        <StoreBadge
+          href={play}
+          src="/badges/get-it-on-google-play.svg"
+          alt="Get it on Google Play"
+          ratio={239.17 / 70.87}
+        />
+      ) : (
+        <BetaButton href={playBeta} platform="Android" />
+      )}
     </View>
+  );
+}
+
+function BetaButton({ href, platform }: { href: string | undefined; platform: string }) {
+  const theme = useTheme();
+  if (!href) {
+    return (
+      <View
+        style={[
+          styles.beta,
+          {
+            backgroundColor: theme.dynamicColors.ultraLight,
+            borderColor: theme.dynamicColors.ultraLight,
+          },
+        ]}
+      >
+        <Text style={[fontStyles.iosEm.callout, theme.styles.text, { opacity: 0.7 }]}>
+          {`${platform} beta: coming soon`}
+        </Text>
+      </View>
+    );
+  }
+  return (
+    <LinkView href={href}>
+      <View
+        style={[
+          styles.beta,
+          {
+            backgroundColor: theme.dynamicColors.backMain,
+            borderColor: theme.dynamicColors.backMain,
+          },
+        ]}
+      >
+        <Text style={[fontStyles.iosEm.callout, theme.styles.textOnMain]}>
+          {`Join the ${platform} beta`}
+        </Text>
+      </View>
+    </LinkView>
   );
 }
 
@@ -259,6 +308,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: badgeHeight / 4,
     paddingVertical: badgeHeight / 4,
+  },
+  beta: {
+    height: badgeHeight,
+    justifyContent: "center",
+    paddingHorizontal: size("m"),
+    borderRadius: badgeHeight / 2,
+    borderWidth: 1,
   },
   pillRow: {
     flexDirection: "row",

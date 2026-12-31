@@ -2,6 +2,11 @@
  * The app landing pages, assembled from the apps' own repositories.
  *
  *   npm run apps
+ *   npm run apps -- --from feeed=../feeed/marketing/press-kit
+ *
+ * The second one reads that app's press kit from a folder instead of from its
+ * branch, to see the page before anything is published. The other apps in the
+ * registry are read as always.
  *
  * An entry in `content/apps.json` is a repository and the branch its press kit
  * is published on, and that is the whole of what this site knows: the press
@@ -21,9 +26,13 @@
  *
  * **This exits non-zero rather than emit a partial page.** The URL is what the
  * two stores were given as the app's privacy policy, and a page that answers
- * with a hero and no policy is a review rejection, not a degraded page. Same
- * for the store links: a landing page nobody can install the app from is not
- * worth shipping either.
+ * with a hero and no policy is a review rejection, not a degraded page. The
+ * store links are the exception, and only they are: the stores ask for this
+ * page before they give any link, so a page without one says "coming soon".
+ *
+ * An app's repository may be private. Its press kit is then read with the
+ * token of `GH_TOKEN`, or of the GitHub CLI, and nothing on the page links to
+ * it.
  *
  * **What it writes is committed**, unlike the rest of `public/content`. The
  * press-kit branch is force-pushed on every run of the app's own tooling, so
@@ -39,6 +48,7 @@
  *   <slug>.json         the page's data
  *   <slug>/…            the icon and the screenshots
  */
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -85,18 +95,45 @@ function fail(message, hint) {
   process.exit(1);
 }
 
-async function get(url, what) {
+/**
+ * For a private repository, and only ever sent to GitHub: `GH_TOKEN`, else the
+ * one the GitHub CLI is signed in with.
+ */
+let token;
+function githubToken() {
+  if (token !== undefined) return token;
+  try {
+    token = process.env.GH_TOKEN || execFileSync("gh", ["auth", "token"], { encoding: "utf8" });
+  } catch {
+    token = "";
+  }
+  token = token.trim();
+  return token;
+}
+
+const isGitHub = (url) => new URL(url).origin === "https://raw.githubusercontent.com";
+
+/** Any of the files, as bytes: over the network, or from the folder `--from` names. */
+async function getBuffer(url, what) {
+  if (!asUrl(url)) {
+    if (!fs.existsSync(url)) fail(`No ${what} at ${url}`);
+    return fs.readFileSync(url);
+  }
   let res;
   try {
     res = await fetch(url);
+    // GitHub says of a private file that it does not exist.
+    if (res.status === 404 && isGitHub(url) && githubToken()) {
+      res = await fetch(url, { headers: { Authorization: `Bearer ${githubToken()}` } });
+    }
   } catch (error) {
     fail(`Could not reach the ${what}: ${url}`, error.message);
   }
   if (!res.ok) fail(`The ${what} answered ${res.status}: ${url}`);
-  return res;
+  return Buffer.from(await res.arrayBuffer());
 }
 
-const getText = async (url, what) => (await get(url, what)).text();
+const getText = async (url, what) => (await getBuffer(url, what)).toString("utf8");
 
 const getJson = async (url, what) => {
   const body = await getText(url, what);
@@ -107,34 +144,29 @@ const getJson = async (url, what) => {
   }
 };
 
-const getBuffer = async (url, what) => Buffer.from(await (await get(url, what)).arrayBuffer());
-
-/**
- * A manifest field that names one of the other two files, if it names one at
- * all: an older press kit put the privacy policy's *text* under that key
- * rather than its URL, and fetching a Markdown document is a confusing way to
- * fail.
- */
-const asUrl = (value) => (typeof value === "string" && /^https?:\/\//.test(value) ? value : null);
+/** A value that is an address, and null for anything else. */
+function asUrl(value) {
+  return typeof value === "string" && /^https?:\/\//.test(value) ? value : null;
+}
 
 /**
  * One of the two files the press kit names, which it must: it knows where they
- * are, and it publishes them on a ref that does not go stale. Nothing here
- * reconstructs the path or picks a branch, so a merge, a rename or a deleted
- * branch upstream is not something this site has to be told about.
+ * are. Either an address, on a ref that does not go stale, or a file the kit
+ * carries beside its index.json. A path is held to a plain file name in there:
+ * an older kit put the policy's *text* under that key, and fetching a Markdown
+ * document is a confusing way to fail.
+ *
+ * @returns {string}
  */
-function requiredUrl(value, what, slug, pressKitUrl) {
+function requiredFile(value, what, slug, base) {
   const url = asUrl(value);
-  if (!url) {
-    fail(
-      `${slug}: the press kit at ${pressKitUrl} does not say where its ${what} is.`,
-      "It names both files it does not carry, on a ref that follows the default\n" +
-        "  branch. `npm run press-kit` in the app writes them:\n\n" +
-        '      "listing": "https://raw.githubusercontent.com/<repo>/HEAD/marketing/listing.json",\n' +
-        '      "privacy": "https://raw.githubusercontent.com/<repo>/HEAD/marketing/privacy.md"',
-    );
-  }
-  return url;
+  if (url) return url;
+  if (typeof value === "string" && /^[\w-]+(\.[\w-]+)+$/.test(value)) return `${base}/${value}`;
+  return fail(
+    `${slug}: the press kit at ${base} does not say where its ${what} is.`,
+    'It names both files, e.g. "listing": "listing.json" and "privacy": "privacy.md"\n' +
+      "  for files beside its index.json, or their full address.",
+  );
 }
 
 const sha = (buffer) => createHash("sha256").update(buffer).digest("hex").slice(0, 16);
@@ -270,23 +302,21 @@ function withoutAnchorLink(node) {
   };
 }
 
-/** The store links, wherever the app publishes them - but only from the app. */
+/**
+ * The links to install the app, wherever it publishes them - but only from the
+ * app. None is required: the stores want this page, and its privacy policy,
+ * before they hand out the first link. The page says "coming soon" until then.
+ */
 function storeLinks(app, manifest, listing) {
   const urls = { ...listing.urls, ...manifest.urls, ...manifest.stores };
-  const appStore = urls.appStore;
-  const play = urls.play;
-  if (!appStore || !play) {
-    fail(
-      `${app.slug}: no store links published by ${app.repo}.`,
-      "They are the one thing on the page that is neither copy nor picture, and\n" +
-        "  they still belong to the app, not to this site. Add them to the `urls`\n" +
-        "  block that marketing/listing.json already has (or to the press kit's\n" +
-        "  index.json, which wins over it):\n\n" +
-        '      "appStore": "https://apps.apple.com/app/idXXXXXXXXXX",\n' +
-        '      "play": "https://play.google.com/store/apps/details?id=…"',
-    );
+  const stores = {};
+  for (const key of ["appStore", "play", "appStoreBeta", "playBeta"]) {
+    if (!urls[key]) continue;
+    if (!asUrl(urls[key])) fail(`${app.slug}: "${key}" is not an address: ${urls[key]}`);
+    stores[key] = urls[key];
   }
-  return { appStore, play };
+  if (!stores.appStore && !stores.play) console.log(`  ${app.slug}: not in the stores yet`);
+  return stores;
 }
 
 /** A per-language block, in the page's language, English then whatever exists. */
@@ -402,14 +432,15 @@ function writeIfChanged(file, content) {
 
 async function build(app) {
   const raw = `https://raw.githubusercontent.com/${app.repo}`;
-  const pressKitUrl = `${raw}/${app.pressKit}/index.json`;
+  const kit = fromFolder.get(app.slug) ?? `${raw}/${app.pressKit}`;
+  const pressKitUrl = `${kit}/index.json`;
   const manifest = await getJson(pressKitUrl, `${app.slug} press kit`);
 
-  // The manifest names the two other files itself, on a ref that follows the
-  // default branch, so this site holds no opinion about which one that is.
-  const listingUrl = requiredUrl(manifest.listing, "listing", app.slug, pressKitUrl);
-  const privacyUrl = requiredUrl(manifest.privacy, "privacy policy", app.slug, pressKitUrl);
-  const base = (asUrl(manifest.base) ?? `${raw}/${app.pressKit}`).replace(/\/$/, "");
+  // The manifest names the two other files itself, so this site holds no
+  // opinion about where they are.
+  const base = (asUrl(manifest.base) ?? kit).replace(/\/$/, "");
+  const listingUrl = requiredFile(manifest.listing, "listing", app.slug, base);
+  const privacyUrl = requiredFile(manifest.privacy, "privacy policy", app.slug, base);
 
   const listing = await getJson(listingUrl, `${app.slug} listing`);
   const privacyMd = await getText(privacyUrl, `${app.slug} privacy policy`);
@@ -419,8 +450,6 @@ async function build(app) {
   if (!locale) fail(`${app.slug}: no locale in ${listingUrl}`);
   const copy = locales[locale];
 
-  // Checked before anything is downloaded: this is the one thing the trio may
-  // not carry yet, and half a megabyte of screenshots is a slow way to find out.
   const stores = storeLinks(app, manifest, listing);
 
   const privacy = markdownAsJsTree(privacyMd);
@@ -481,7 +510,8 @@ async function build(app) {
 
   const page = {
     slug: app.slug,
-    repoUrl: `https://github.com/${app.repo}`,
+    // `null` in a manifest says that the public cannot open it.
+    repoUrl: manifest.repository === null ? undefined : `https://github.com/${app.repo}`,
     generated: manifest.generated,
     locale,
     name: copy.name,
@@ -525,6 +555,17 @@ async function build(app) {
 
 if (!fs.existsSync(registryPath)) fail(`No app registry at ${registryPath}.`);
 const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+
+/** `--from <slug>=<folder>`, as many times as there are apps to look at. */
+const fromFolder = new Map();
+const args = process.argv.slice(2);
+while (args.length > 0) {
+  const [slug, folder] = args.shift() === "--from" ? (args.shift() ?? "").split("=") : [];
+  if (!folder || !registry.apps.some((app) => app.slug === slug)) {
+    fail("Usage: npm run apps -- --from <slug>=<folder of its press kit>");
+  }
+  fromFolder.set(slug, path.resolve(folder));
+}
 
 console.log("");
 const pages = [];

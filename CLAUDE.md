@@ -245,7 +245,13 @@ languages, plus the store URLs), `marketing/privacy.md` (the policy) and the
 `press-kit` branch's `index.json` (the deck as data). `npm run apps` reads them
 and exits non-zero if any of it is missing: the policy is what the two stores
 were given, and a page with a hero and no policy is a review rejection, so
-there is no degraded mode. It is **not** part of `prepare` or `build` - what it
+there is no degraded mode. Only the store links may be missing, because the
+stores ask for this page before they give any: a store without one shows a
+greyed "coming soon" button of ours, `appStoreBeta` / `playBeta` turn it into a
+button to the beta, `appStore` / `play` into the official badge. The app's
+repository may be private (read with `GH_TOKEN` or the GitHub CLI's token), and
+`npm run apps -- --from <slug>=<folder>` reads a press kit that is not
+published yet. It is **not** part of `prepare` or `build` - what it
 writes is committed (below), so it is a refresh you run when the app publishes
 something new, the way `npm run pdf` is. A build that fetched would put every
 deploy at the mercy of a raw.githubusercontent hiccup for content already
